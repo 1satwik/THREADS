@@ -1,0 +1,11 @@
+# Files and folders that Git should NEVER track.
+# These contain secrets or are auto-generated.
+
+# Environment variables — contains real passwords and secrets!
+.env
+
+# Node dependencies — these are re-installed via `npm install`
+node_modules/
+
+# macOS system file
+.DS_Store

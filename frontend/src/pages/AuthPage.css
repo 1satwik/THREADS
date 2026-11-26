@@ -1,0 +1,208 @@
+/* pages/AuthPage.css
+ *
+ * Shared styles for LoginPage and RegisterPage.
+ * Both pages import this one file — no duplication.
+ *
+ * Design tokens used here all come from index.css :root:
+ *   --ink, --ink-muted, --ink-soft, --cream, --beige, --white, --border
+ *   --font-display, --font-body, --max-width
+ */
+
+/* ── Page wrapper ─────────────────────────────────────────────────────────────
+   Centres the card vertically and horizontally.
+   The radial gradient matches the background treatment used in CartPage. */
+.auth-page {
+  min-height: 75svh;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.5rem 5rem;
+  background:
+    radial-gradient(ellipse at top, rgba(232, 221, 205, 0.55), transparent 55%),
+    var(--cream);
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────────
+   White card with a subtle border — consistent with cart__summary. */
+.auth-page__card {
+  width: 100%;
+  max-width: 26rem;          /* keeps the form readable but not too wide */
+  padding: 2.5rem 2rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+
+/* ── Brand name ───────────────────────────────────────────────────────────────
+   Matches the Navbar logo style exactly. */
+.auth-page__brand {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+/* ── Headings ─────────────────────────────────────────────────────────────────
+   Uses the display font, same weight and style as cart__title / shop__title. */
+.auth-page__title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.auth-page__subtitle {
+  margin: 0 0 1.75rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* ── Error banner ─────────────────────────────────────────────────────────────
+   Visible only when there is an error message.
+   A thin left border draws attention without being aggressive. */
+.auth-page__error {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  background: rgba(180, 50, 50, 0.07);
+  border-left: 3px solid rgba(180, 50, 50, 0.65);
+  color: #8b2020;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ── Form ─────────────────────────────────────────────────────────────────────
+   A single column of fields with consistent spacing. */
+.auth-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* ── Field wrapper ────────────────────────────────────────────────────────────
+   Groups a label + input so they stack vertically with a small gap. */
+.auth-page__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* ── Label ────────────────────────────────────────────────────────────────────
+   Uppercase tracking matches the shop filter buttons and cart remove button. */
+.auth-page__label {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Inline hint text next to the label (e.g. "min. 6 characters") */
+.auth-page__hint {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+}
+
+/* ── Input ────────────────────────────────────────────────────────────────────
+   Full-width, minimal style consistent with the shop select element. */
+.auth-page__input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+  /* Remove browser default styling (especially on Safari) */
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;   /* THREADS uses square corners everywhere */
+}
+
+.auth-page__input::placeholder {
+  color: var(--ink-soft);
+}
+
+/* Focus ring — matches the brand's dark colour scheme */
+.auth-page__input:focus {
+  border-color: var(--ink);
+}
+
+/* Disabled state while the form is submitting */
+.auth-page__input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Submit button ────────────────────────────────────────────────────────────
+   Full-width, dark, uppercase — identical to cart__checkout's active state. */
+.auth-page__btn {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.4rem;
+  border: none;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s ease, opacity 0.25s ease;
+}
+
+.auth-page__btn:hover:not(:disabled) {
+  background: var(--ink-muted);
+}
+
+.auth-page__btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ── Footer link ──────────────────────────────────────────────────────────────
+   "Don't have an account? Create one" at the bottom of the card. */
+.auth-page__switch {
+  margin: 1.5rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.auth-page__switch-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.auth-page__switch-link:hover {
+  color: var(--ink-muted);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────────
+   On narrow screens, reduce padding and let the card fill the width. */
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 3rem 1.25rem 4rem;
+    align-items: start;         /* card at the top on very small screens */
+  }
+
+  .auth-page__card {
+    padding: 2rem 1.25rem;
+  }
+}
+
