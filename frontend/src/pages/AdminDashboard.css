@@ -52,6 +52,8 @@
 .admin-dashboard__refresh,
 .admin-dashboard__retry,
 .admin-dashboard__add,
+.admin-dashboard__edit,
+.admin-dashboard__delete,
 .admin-dashboard__submit,
 .admin-dashboard__cancel {
   display: inline-flex;
@@ -73,13 +75,25 @@
 }
 
 .admin-dashboard__add,
+.admin-dashboard__edit,
 .admin-dashboard__submit {
-  border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
 }
 
+.admin-dashboard__delete {
+  border-color: #8b3d32;
+  background: transparent;
+  color: #8b3d32;
+}
+
+.admin-dashboard__delete:hover:not(:disabled) {
+  background: #8b3d32;
+  color: var(--white);
+}
+
 .admin-dashboard__add:hover:not(:disabled),
+.admin-dashboard__edit:hover:not(:disabled),
 .admin-dashboard__submit:hover:not(:disabled) {
   background: var(--ink);
   color: var(--white);
@@ -99,6 +113,8 @@
 
 .admin-dashboard__refresh:disabled,
 .admin-dashboard__add:disabled,
+.admin-dashboard__edit:disabled,
+.admin-dashboard__delete:disabled,
 .admin-dashboard__submit:disabled,
 .admin-dashboard__cancel:disabled {
   cursor: wait;
@@ -111,6 +127,15 @@
   border-left: 2px solid var(--ink);
   background: rgba(232, 221, 205, 0.5);
   color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.admin-dashboard__action-error {
+  margin: -1.5rem 0 1.5rem;
+  padding: 0.85rem 1rem;
+  border-left: 2px solid #8b3d32;
+  background: rgba(139, 61, 50, 0.08);
+  color: #8b3d32;
   font-size: 0.85rem;
 }
 
@@ -288,7 +313,7 @@
 
 .admin-dashboard__table {
   width: 100%;
-  min-width: 760px;
+  min-width: 820px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -344,6 +369,13 @@
   color: var(--ink);
   font-weight: 500;
   line-height: 1.4;
+}
+
+.admin-dashboard__row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
 }
 
 .admin-dashboard__category {
@@ -426,6 +458,18 @@
 
 .admin-dashboard__retry {
   margin-top: 1rem;
+}
+
+.admin-dashboard__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @keyframes admin-dashboard-spin {

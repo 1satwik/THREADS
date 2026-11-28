@@ -27,9 +27,12 @@ function AdminDashboard() {
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
   const [isAddingProduct, setIsAddingProduct] = useState(false)
+  const [editingProductId, setEditingProductId] = useState(null)
   const [productForm, setProductForm] = useState(initialProductForm)
   const [submitting, setSubmitting] = useState(false)
+  const [deletingProductId, setDeletingProductId] = useState(null)
   const [formError, setFormError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -93,18 +96,48 @@ function AdminDashboard() {
 
   function openProductForm() {
     setProductForm(initialProductForm)
+    setEditingProductId(null)
     setFormError('')
+    setActionError('')
     setNotice('')
     setIsAddingProduct(true)
   }
 
+  function openEditProductForm(product) {
+    const sizes = Array.isArray(product.availableSizes)
+      ? product.availableSizes
+      : Array.isArray(product.sizes)
+        ? product.sizes
+        : []
+
+    setProductForm({
+      name: product.name || '',
+      description: product.description || '',
+      price: product.price === undefined || product.price === null
+        ? ''
+        : String(product.price),
+      category: product.category || '',
+      image: product.image || product.images?.[0] || '',
+      availableSizes: sizes,
+      stock: product.stock === undefined || product.stock === null
+        ? ''
+        : String(product.stock),
+    })
+    setEditingProductId(product.id || product._id)
+    setIsAddingProduct(false)
+    setFormError('')
+    setActionError('')
+    setNotice('')
+  }
+
   function cancelProductForm() {
     setIsAddingProduct(false)
+    setEditingProductId(null)
     setFormError('')
     setProductForm(initialProductForm)
   }
 
-  async function createProduct(event) {
+  async function saveProduct(event) {
     event.preventDefault()
     setFormError('')
     setNotice('')
@@ -112,7 +145,14 @@ function AdminDashboard() {
     const price = Number(productForm.price)
     const stock = Number(productForm.stock)
 
-    if (!productForm.name.trim() || !productForm.description.trim() || !productForm.image.trim()) {
+    if (
+      !productForm.name.trim() ||
+      !productForm.description.trim() ||
+      !productForm.category ||
+      !productForm.image.trim() ||
+      productForm.price.trim() === '' ||
+      productForm.stock.trim() === ''
+    ) {
       setFormError('Please complete all required fields.')
       return
     }
@@ -133,10 +173,14 @@ function AdminDashboard() {
     }
 
     setSubmitting(true)
+    const isEditing = Boolean(editingProductId)
 
     try {
-      const response = await fetch(`${API_BASE}/products`, {
-        method: 'POST',
+      const endpoint = isEditing
+        ? `${API_BASE}/products/${editingProductId}`
+        : `${API_BASE}/products`
+      const response = await fetch(endpoint, {
+        method: isEditing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -154,12 +198,13 @@ function AdminDashboard() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Unable to create the product.')
+        throw new Error(data.message || `Unable to ${isEditing ? 'update' : 'create'} the product.`)
       }
 
       setIsAddingProduct(false)
+      setEditingProductId(null)
       setProductForm(initialProductForm)
-      setNotice('Product added successfully.')
+      setNotice(isEditing ? 'Product updated successfully.' : 'Product added successfully.')
       refreshProducts()
     } catch (requestError) {
       setFormError(
@@ -169,6 +214,54 @@ function AdminDashboard() {
       )
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function deleteProduct(product) {
+    const confirmed = window.confirm(
+      `Delete "${product.name}"? This action cannot be undone.`
+    )
+
+    if (!confirmed) return
+
+    const productId = product.id || product._id
+    if (!productId) {
+      setActionError('This product cannot be deleted because it has no valid ID.')
+      return
+    }
+
+    if (!token) {
+      setActionError('Your admin session could not be verified. Please sign in again.')
+      return
+    }
+
+    setDeletingProductId(productId)
+    setActionError('')
+    setNotice('')
+
+    try {
+      const response = await fetch(`${API_BASE}/products/${productId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to delete the product.')
+      }
+
+      setNotice(data.message || `${product.name} deleted successfully.`)
+      refreshProducts()
+    } catch (requestError) {
+      setActionError(
+        requestError.message === 'Failed to fetch'
+          ? 'Unable to connect to the THREADS product service. Please try again.'
+          : requestError.message
+      )
+    } finally {
+      setDeletingProductId(null)
     }
   }
 
@@ -188,7 +281,11 @@ function AdminDashboard() {
               className="admin-dashboard__add"
               type="button"
               onClick={openProductForm}
-              disabled={isAddingProduct}
+              disabled={
+                isAddingProduct ||
+                Boolean(editingProductId) ||
+                Boolean(deletingProductId)
+              }
             >
               Add product
             </button>
@@ -209,13 +306,20 @@ function AdminDashboard() {
             {notice}
           </p>
         )}
+        {actionError && (
+          <p className="admin-dashboard__action-error" role="alert">
+            {actionError}
+          </p>
+        )}
 
-        {isAddingProduct && (
-          <form className="admin-dashboard__form" onSubmit={createProduct}>
+        {(isAddingProduct || editingProductId) && (
+          <form className="admin-dashboard__form" onSubmit={saveProduct}>
             <div className="admin-dashboard__form-heading">
               <div>
-                <p className="admin-dashboard__eyebrow">NEW LISTING</p>
-                <h2>Add a product</h2>
+                <p className="admin-dashboard__eyebrow">
+                  {editingProductId ? 'UPDATE LISTING' : 'NEW LISTING'}
+                </p>
+                <h2>{editingProductId ? 'Edit product' : 'Add a product'}</h2>
               </div>
               <p>Fields marked with * are required.</p>
             </div>
@@ -305,7 +409,7 @@ function AdminDashboard() {
               <fieldset className="admin-dashboard__field admin-dashboard__field--wide admin-dashboard__size-field">
                 <legend>Available sizes</legend>
                 <div className="admin-dashboard__size-options">
-                  {PRODUCT_SIZES.map((size) => (
+                  {[...new Set([...PRODUCT_SIZES, ...productForm.availableSizes])].map((size) => (
                     <label key={size} className="admin-dashboard__size-option">
                       <input
                         type="checkbox"
@@ -329,7 +433,9 @@ function AdminDashboard() {
                 Cancel
               </button>
               <button className="admin-dashboard__submit" type="submit" disabled={submitting}>
-                {submitting ? 'Adding product…' : 'Create product'}
+                {submitting
+                  ? (editingProductId ? 'Saving changes…' : 'Adding product…')
+                  : (editingProductId ? 'Save changes' : 'Create product')}
               </button>
             </div>
           </form>
@@ -372,6 +478,9 @@ function AdminDashboard() {
                   <th scope="col">Price</th>
                   <th scope="col">Available sizes</th>
                   <th scope="col">Stock</th>
+                  <th scope="col">
+                    <span className="admin-dashboard__visually-hidden">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -433,6 +542,38 @@ function AdminDashboard() {
                         ) : (
                           <span className="admin-dashboard__muted">—</span>
                         )}
+                      </td>
+                      <td>
+                        <div className="admin-dashboard__row-actions">
+                          <button
+                            className="admin-dashboard__edit"
+                            type="button"
+                            onClick={() => openEditProductForm(product)}
+                            disabled={
+                              isAddingProduct ||
+                              Boolean(editingProductId) ||
+                              Boolean(deletingProductId)
+                            }
+                            aria-label={`Edit ${product.name || 'product'}`}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="admin-dashboard__delete"
+                            type="button"
+                            onClick={() => deleteProduct(product)}
+                            disabled={
+                              isAddingProduct ||
+                              Boolean(editingProductId) ||
+                              Boolean(deletingProductId)
+                            }
+                            aria-label={`Delete ${product.name || 'product'}`}
+                          >
+                            {deletingProductId === (product.id || product._id)
+                              ? 'Deleting…'
+                              : 'Delete'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )
